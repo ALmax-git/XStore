@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <meta name="theme-color" content="#02070a" />
+
+    <title>Core-X</title>
+
+    <style>
+      :root {
+        --cyan: #ffffff;
+        --cyan-soft: rgba(251, 255, 255, 0.16);
+        --cyan-dim: rgba(255, 255, 255, 0.45);
+        --bg: #02070a;
+        --panel: rgba(4, 17, 22, 0.72);
+        --border: rgba(0, 246, 255, 0.16);
+        --text: #dffcff;
+        --muted: #66858b;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      body {
+        position: relative;
+      }
+
+      /* =========================================================
+           APP FRAME
+        ========================================================= */
+
+      #app {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: white;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.45s ease,
+          visibility 0.45s ease;
+      }
+
+      #app.ready {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* =========================================================
+           OFFLINE SHELL
+        ========================================================= */
+
+      #network-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        overflow: hidden;
+
+        transition:
+          opacity 0.45s ease,
+          visibility 0.45s ease;
+      }
+
+      #network-shell.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* =========================================================
+           CYBER GRID
+        ========================================================= */
+
+      @keyframes gridMove {
+        from {
+          transform: perspective(500px) rotateX(62deg) translateY(18%);
+        }
+
+        to {
+          transform: perspective(500px) rotateX(62deg) translateY(24%);
+        }
+      }
+
+      /* =========================================================
+           SCANLINES
+        ========================================================= */
+
+      .scanlines {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+
+        opacity: 0.45;
+      }
+
+      /* =========================================================
+           VIGNETTE
+        ========================================================= */
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        background: radial-gradient(
+          ellipse at center,
+          transparent 35%,
+          rgba(0, 0, 0, 0.72) 100%
+        );
+      }
+
+      /* =========================================================
+           MAIN PANEL
+        ========================================================= */
+
+      .panel {
+        position: relative;
+        z-index: 2;
+
+        width: min(440px, calc(100% - 34px));
+
+        padding: 34px 26px 28px;
+
+        text-align: center;
+      }
+
+      .panel::before,
+      .panel::after {
+        content: "";
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+      }
+
+      .panel::before {
+        top: 0;
+        left: 0;
+        border-top: 1px solid var(--cyan-dim);
+        border-left: 1px solid var(--cyan-dim);
+      }
+
+      .panel::after {
+        right: 0;
+        bottom: 0;
+        border-right: 1px solid var(--cyan-dim);
+        border-bottom: 1px solid var(--cyan-dim);
+      }
+
+      /* =========================================================
+           Core-X MARK
+        ========================================================= */
+
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+
+        margin-bottom: 5px;
+      }
+
+      .brand-x {
+        position: relative;
+
+        width: 34px;
+        height: 34px;
+
+        animation: brandPulse 2.8s ease-in-out infinite;
+      }
+
+      .brand-x::before,
+      .brand-x::after {
+        content: "";
+
+        position: absolute;
+        top: 50%;
+        left: 50%;
+
+        width: 5px;
+        height: 38px;
+
+        border-radius: 4px;
+
+        background: var(--cyan);
+
+        box-shadow:
+          0 0 8px var(--cyan),
+          0 0 20px rgba(219, 224, 224, 0.4);
+      }
+
+      .brand-x::before {
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+
+      .brand-x::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
+
+      @keyframes brandPulse {
+        0%,
+        100% {
+          filter: brightness(0.85);
+        }
+
+        50% {
+          filter: brightness(1.35);
+        }
+      }
+
+      .brand-name {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+      }
+
+      .brand-name span {
+        color: var(--cyan);
+      }
+
+      /* =========================================================
+           NETWORK CORE
+        ========================================================= */
+
+      .core {
+        position: relative;
+
+        width: 210px;
+        height: 210px;
+
+        margin: 4px auto 16px;
+
+        display: grid;
+        place-items: center;
+      }
+
+      .core-glow {
+        position: absolute;
+        inset: 24px;
+
+        border-radius: 50%;
+
+        background: rgba(0, 246, 255, 0.07);
+
+        filter: blur(22px);
+
+        animation: coreGlow 2.2s ease-in-out infinite;
+      }
+
+      @keyframes coreGlow {
+        0%,
+        100% {
+          opacity: 0.4;
+          transform: scale(0.92);
+        }
+
+        50% {
+          opacity: 0.9;
+          transform: scale(1.06);
+        }
+      }
+
+      .core-svg {
+        position: absolute;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        overflow: visible;
+
+        animation: coreRotate 12s linear infinite;
+      }
+
+      @keyframes coreRotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .core-ring {
+        fill: none;
+        stroke: rgba(0, 246, 255, 0.13);
+        stroke-width: 1;
+      }
+
+      .core-ring.active {
+        stroke: var(--cyan);
+        stroke-dasharray: 12 17;
+        stroke-width: 1.5;
+
+        filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
+      }
+
+      /* .network-line {
+        stroke: rgba(0, 246, 255, 0.28);
+        stroke-width: 1;
+        stroke-dasharray: 3 6;
+
+        animation: networkFlow 1.6s linear infinite;
+      } */
+
+      @keyframes networkFlow {
+        to {
+          stroke-dashoffset: -30;
+        }
+      }
+
+      .node {
+        fill: #06171c;
+        stroke: var(--cyan);
+        stroke-width: 1.5;
+
+        filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
+
+        animation: nodePulse 1.8s ease-in-out infinite;
+      }
+
+      .node:nth-of-type(2) {
+        animation-delay: 0.25s;
+      }
+
+      .node:nth-of-type(3) {
+        animation-delay: 0.5s;
+      }
+
+      .node:nth-of-type(4) {
+        animation-delay: 0.75s;
+      }
+
+      @keyframes nodePulse {
+        0%,
+        100% {
+          opacity: 0.45;
+          r: 4;
+        }
+
+        50% {
+          opacity: 1;
+          r: 5.5;
+        }
+      }
+
+      /* X CORE */
+
+      .core-x {
+        position: relative;
+
+        width: 84px;
+        height: 84px;
+
+        transform: rotate(45deg);
+      }
+
+      .core-x span {
+        position: absolute;
+
+        top: 50%;
+        left: 50%;
+
+        width: 8px;
+        height: 102px;
+
+        border-radius: 8px;
+
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--cyan) 20%,
+          white 50%,
+          var(--cyan) 80%,
+          transparent
+        );
+
+        box-shadow:
+          0 0 8px var(--cyan),
+          0 0 22px rgba(255, 255, 255, 0.65);
+
+        transform-origin: center;
+
+        animation: xReconstruct 2.6s ease-in-out infinite;
+      }
+
+      .core-x span:first-child {
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+
+      .core-x span:last-child {
+        transform: translate(-50%, -50%) rotate(180deg);
+        animation-delay: 0.35s;
+      }
+
+      @keyframes xReconstruct {
+        0% {
+          clip-path: inset(50% 0 50% 0);
+          opacity: 0.25;
+        }
+
+        20% {
+          clip-path: inset(0 0 0 0);
+          opacity: 1;
+        }
+
+        65% {
+          clip-path: inset(0 0 0 0);
+          opacity: 0.9;
+        }
+
+        100% {
+          clip-path: inset(50% 0 50% 0);
+          opacity: 0.25;
+        }
+      }
+
+      /* =========================================================
+           STATUS
+        ========================================================= */
+
+      .status-code {
+        font-family: monospace;
+        font-size: 9px;
+        letter-spacing: 0.25em;
+        color: var(--cyan-dim);
+
+        margin-bottom: 8px;
+      }
+
+      .status {
+        min-height: 31px;
+
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .status .cursor {
+        display: inline-block;
+
+        width: 7px;
+        height: 22px;
+
+        margin-left: 5px;
+
+        vertical-align: -3px;
+
+        background: var(--cyan);
+
+        animation: blink 0.8s steps(2) infinite;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .message {
+        min-height: 40px;
+
+        margin: 7px auto 20px;
+
+        max-width: 300px;
+
+        color: var(--muted);
+
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      /* =========================================================
+           SIGNATURE LOADER
+        ========================================================= */
+
+      .recovery {
+        width: 100%;
+        height: 4px;
+
+        position: relative;
+
+        margin: 0 auto 15px;
+
+        overflow: visible;
+
+        background: rgba(0, 246, 255, 0.055);
+      }
+
+      .recovery::before {
+        content: "";
+
+        position: absolute;
+        left: 0;
+        top: 0;
+
+        width: 100%;
+        height: 1px;
+
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 7px,
+          rgba(0, 246, 255, 0.2) 7px 8px
+        );
+      }
+
+      .recovery-beam {
+        position: absolute;
+
+        top: -3px;
+        left: -10%;
+
+        width: 30%;
+        height: 8px;
+
+        border-radius: 50%;
+
+        background: var(--cyan);
+
+        filter: blur(2px) drop-shadow(0 0 8px var(--cyan));
+
+        animation: beam 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes beam {
+        0% {
+          left: -30%;
+          opacity: 0;
+        }
+
+        15% {
+          opacity: 1;
+        }
+
+        50% {
+          left: 42%;
+          width: 16%;
+        }
+
+        85% {
+          opacity: 1;
+        }
+
+        100% {
+          left: 110%;
+          opacity: 0;
+        }
+      }
+
+      .telemetry {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        font-family: monospace;
+        font-size: 8px;
+        letter-spacing: 0.12em;
+
+        color: rgba(103, 133, 139, 0.8);
+      }
+
+      .telemetry .signal {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .signal-dot {
+        width: 5px;
+        height: 5px;
+
+        border-radius: 50%;
+
+        background: var(--cyan);
+
+        box-shadow: 0 0 7px var(--cyan);
+
+        animation: signalPulse 1s infinite;
+      }
+
+      @keyframes signalPulse {
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* =========================================================
+           FOOTER
+        ========================================================= */
+
+      .footer {
+        margin-top: 22px;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+
+        color: rgba(255, 255, 255, 0.89);
+
+        font-family: monospace;
+        font-size: 8px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .footer-line {
+        width: 22px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      /* =========================================================
+           MOBILE
+        ========================================================= */
+
+      @media (max-height: 650px) {
+        .panel {
+          padding-top: 20px;
+          padding-bottom: 20px;
+        }
+
+        .core {
+          width: 155px;
+          height: 155px;
+          margin-bottom: 8px;
+        }
+
+        .status {
+          font-size: 19px;
+        }
+
+        .footer {
+          margin-top: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- =========================================================
+         CORE-X NETWORK SHELL
+    ========================================================== -->
+
+    <main id="network-shell">
+      <!-- <div class="grid"></div>
+      <div class="scanlines"></div>
+      <div class="vignette"></div> -->
+
+      <section class="panel">
+        <div class="brand" style="visibility: hidden !important">
+          <!-- <div class="brand-x"></div> -->
+
+          <div class="brand-name">Core-<span>X</span></div>
+        </div>
+
+        <!-- Signature X Network Core -->
+
+        <div class="core">
+          <!-- <div class="core-glow"></div> -->
+
+          <!-- <svg class="core-svg" viewBox="0 0 210 210" aria-hidden="true">
+            <circle class="core-ring" cx="105" cy="105" r="88" />
+
+            <circle class="core-ring active" cx="105" cy="105" r="77" />
+
+            <circle class="core-ring" cx="105" cy="105" r="60" />
+
+            <line class="network-line" x1="105" y1="20" x2="178" y2="105" />
+
+            <line class="network-line" x1="178" y1="105" x2="105" y2="190" />
+
+            <line class="network-line" x1="105" y1="190" x2="32" y2="105" />
+
+            <line class="network-line" x1="32" y1="105" x2="105" y2="20" />
+
+            <line class="network-line" x1="45" y1="45" x2="165" y2="165" />
+
+            <line class="network-line" x1="165" y1="45" x2="45" y2="165" />
+
+            <circle class="node" cx="105" cy="20" r="4" />
+
+            <circle class="node" cx="178" cy="105" r="4" />
+
+            <circle class="node" cx="105" cy="190" r="4" />
+
+            <circle class="node" cx="32" cy="105" r="4" />
+          </svg> -->
+
+          <!-- <div class="core-x">
+            <span></span>
+            <span></span>
+          </div> -->
+        </div>
+
+        <div
+          class="status-code"
+          id="status-code"
+          style="visibility: hidden !important"
+        >
+          Core-X://NETWORK
+        </div>
+
+        <div class="status" id="status">
+          CONNECTING<span class="cursor"></span>
+        </div>
+
+        <div class="message" id="message">
+          Establishing a secure connection to Core-X...
+        </div>
+
+        <!-- Signature reconnecting indicator -->
+
+        <div class="recovery" style="visibility: hidden !important">
+          <div class="recovery-beam"></div>
+        </div>
+
+        <div class="telemetry" style="visibility: hidden !important">
+          <div class="signal">
+            <span class="signal-dot"></span>
+            <span id="signal-text">SCANNING NETWORK</span>
+          </div>
+
+          <span id="retry-text">RETRY 00</span>
+        </div>
+
+        <div class="footer">
+          <span class="footer-line"></span>
+          CORE-X Mobile
+          <span class="footer-line"></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         CORE-X WEB APPLICATION
+    ========================================================== -->
+
+    <iframe
+      id="app"
+      title="Core-X"
+      allow="camera; microphone; geolocation; storage-access"
+    ></iframe>
+    <script>
+      /*
+       * ==========================================================
+       * Core-X LITE NETWORK CONTROLLER
+       * ==========================================================
+       */
+      const APP_URL = "https://darkgrey-cormorant-909530.hostingersite.com";
+
+      const app = document.getElementById("app");
+      const shell = document.getElementById("network-shell");
+
+      const status = document.getElementById("status");
+      const message = document.getElementById("message");
+      const statusCode = document.getElementById("status-code");
+      const signalText = document.getElementById("signal-text");
+      const retryText = document.getElementById("retry-text");
+
+      if (navigator.onLine) {
+        window.location.href =
+          "https://darkgrey-cormorant-909530.hostingersite.com";
+        loadApp();
+      } else {
+        setState("offline");
+      }
+
+      let retryCount = 0;
+      let retryTimer = null;
+      let loading = false;
+
+      /*
+       * ----------------------------------------------------------
+       * UI STATE
+       * ----------------------------------------------------------
+       */
+
+      function setState(state) {
+        if (state === "connecting") {
+          status.textContent = "CONNECTING";
+
+          const cursor = document.createElement("span");
+          cursor.className = "cursor";
+
+          status.appendChild(cursor);
+
+          statusCode.textContent = "Core-X://NETWORK";
+          message.textContent = "Establishing a secure connection to Core-X...";
+
+          signalText.textContent = "SCANNING NETWORK";
+        }
+
+        if (state === "offline") {
+          status.textContent = "OFFLINE";
+
+          const cursor = document.createElement("span");
+          cursor.className = "cursor";
+
+          status.appendChild(cursor);
+
+          statusCode.textContent = "Core-X://NETWORK.OFFLINE";
+
+          message.textContent =
+            "Core-X is currently unreachable. Waiting for network recovery.";
+
+          signalText.textContent = "NO SIGNAL";
+        }
+
+        if (state === "reconnecting") {
+          status.textContent = "RECONNECTING";
+
+          const cursor = document.createElement("span");
+          cursor.className = "cursor";
+
+          status.appendChild(cursor);
+
+          statusCode.textContent = "Core-X://NETWORK.RESTORE";
+
+          message.textContent = "Network detected. Connecting to Cluster...";
+
+          signalText.textContent = "SIGNAL DETECTED";
+        }
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * ACTUAL SERVER CHECK
+       *
+       * navigator.onLine alone is not enough.
+       * We actually test the Core-X server.
+       * ----------------------------------------------------------
+       */
+
+      async function serverReachable() {
+        try {
+          const controller = new AbortController();
+
+          const timeout = setTimeout(() => controller.abort(), 5000);
+
+          await fetch(APP_URL + "/favicon.ico?t=" + Date.now(), {
+            method: "HEAD",
+            cache: "no-store",
+            mode: "no-cors",
+            signal: controller.signal,
+          });
+
+          clearTimeout(timeout);
+
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * LOAD APPLICATION
+       * ----------------------------------------------------------
+       */
+
+      function loadApp() {
+        if (loading) {
+          return;
+        }
+        loading = true;
+
+        setState("reconnecting");
+
+        app.onload = () => {
+          loading = false;
+
+          retryCount = 0;
+
+          shell.classList.add("hidden");
+          app.classList.add("ready");
+        };
+
+        app.onerror = () => {
+          loading = false;
+
+          showOffline();
+        };
+
+        app.src = APP_URL + "?Core-X=" + Date.now();
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * OFFLINE
+       * ----------------------------------------------------------
+       */
+
+      function showOffline() {
+        loading = false;
+
+        app.classList.remove("ready");
+
+        shell.classList.remove("hidden");
+
+        setState(retryCount === 0 ? "connecting" : "offline");
+
+        retryText.textContent = "RETRY " + String(retryCount).padStart(2, "0");
+
+        scheduleRetry();
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * RETRY LOOP
+       * ----------------------------------------------------------
+       */
+
+      function scheduleRetry() {
+        clearTimeout(retryTimer);
+
+        retryTimer = setTimeout(
+          attemptConnection,
+          Math.min(3000 + retryCount * 1000, 10000),
+        );
+      }
+
+      async function attemptConnection() {
+        if (loading) {
+          return;
+        }
+
+        retryCount++;
+
+        retryText.textContent = "RETRY " + String(retryCount).padStart(2, "0");
+
+        const reachable = navigator.onLine && (await serverReachable());
+
+        if (reachable) {
+          window.location.href =
+            "https://darkgrey-cormorant-909530.hostingersite.com";
+          loadApp();
+        } else {
+          setState("offline");
+
+          scheduleRetry();
+        }
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * DEVICE NETWORK EVENTS
+       * ----------------------------------------------------------
+       */
+
+      window.addEventListener("offline", () => {
+        if (!app.classList.contains("ready")) {
+          return;
+        }
+
+        app.classList.remove("ready");
+        shell.classList.remove("hidden");
+
+        setState("offline");
+
+        retryCount = 0;
+
+        scheduleRetry();
+      });
+
+      window.addEventListener("online", () => {
+        retryCount = 0;
+
+        setState("reconnecting");
+
+        clearTimeout(retryTimer);
+
+        attemptConnection();
+      });
+
+      /*
+       * ----------------------------------------------------------
+       * INITIAL BOOT
+       * ----------------------------------------------------------
+       */
+
+      setState("connecting");
+
+      attemptConnection();
+    </script>
+  </body>
+</html>
